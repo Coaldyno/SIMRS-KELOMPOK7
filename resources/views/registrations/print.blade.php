@@ -5,27 +5,30 @@
 
 @section('header_actions')
     <div class="flex gap-2">
-        <button onclick="window.print()" class="px-3.5 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
             Cetak Dokumen
         </button>
-        <a href="{{ route('registrations.index') }}" class="px-3 py-2 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium">
+        <a href="{{ route('registrations.index') }}" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">
             Kembali
         </a>
     </div>
 @endsection
 
 @section('content')
-    <div class="max-w-3xl mx-auto bg-white border border-slate-300 rounded p-8 print-surface">
-        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4 mb-5">
-            <div>
-                <div class="text-sm font-bold uppercase tracking-wider text-slate-900">RSUD SEHAT SENTOSA — INSTALASI RAWAT JALAN</div>
-                <div class="text-xs text-slate-600">
-                    {{ $registration->payment_type === 'bpjs' ? 'SURAT ELIGIBILITAS PESERTA (SEP) & BUKTI ANTREAN POLI' : 'BUKTI REGISTRASI KUNJUNGAN PASIEN UMUM' }}
+    <div class="max-w-3xl mx-auto bg-white border border-slate-300 rounded-lg p-8 print-surface">
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-5">
+            <div class="flex items-center gap-3.5">
+                <img src="{{ asset('images/logo.png') }}" alt="Logo RSUD Sehat Sentosa" class="h-11 w-auto object-contain">
+                <div>
+                    <div class="text-sm font-bold uppercase tracking-wide text-slate-900">RSUD SEHAT SENTOSA — INSTALASI RAWAT JALAN</div>
+                    <div class="text-xs text-slate-600">
+                        {{ $registration->payment_type === 'bpjs' ? 'SURAT ELIGIBILITAS PESERTA (SEP) & BUKTI ANTREAN POLI' : 'BUKTI REGISTRASI KUNJUNGAN PASIEN UMUM' }}
+                    </div>
                 </div>
             </div>
             <div class="text-right">
                 <div class="text-[11px] text-slate-500">Nomor Antrean Poli</div>
-                <div class="text-3xl font-bold code-data text-slate-900">{{ $registration->queue_code }}</div>
+                <div class="text-3xl font-bold code-data text-[#0B6B8A]">{{ $registration->queue_code }}</div>
             </div>
         </div>
 

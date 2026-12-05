@@ -5,7 +5,7 @@
 
 @section('header_actions')
     <div class="flex gap-2">
-        <button onclick="window.print()" class="px-3.5 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
             Cetak Semua Etiket
         </button>
         <a href="{{ route('pharmacy.show', $prescription) }}" class="px-3 py-2 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium">

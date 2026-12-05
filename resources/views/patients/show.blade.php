@@ -95,7 +95,7 @@
                     <input type="text" name="allergies" value="{{ old('allergies', $patient->allergies) }}" class="w-full px-3 py-2 text-xs border border-rose-200 bg-rose-50/30 rounded">
                 </div>
 
-                <button type="submit" class="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" class="w-full py-2 px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
                     Perbarui Biodata Pasien
                 </button>
             </form>

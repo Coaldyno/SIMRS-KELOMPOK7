@@ -27,8 +27,8 @@
     {{-- Banner Identitas Pasien & Peringatan Klinis --}}
     <div class="bg-white border border-slate-200 rounded p-4 mb-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-            <div class="px-3.5 py-2 rounded bg-slate-900 text-white text-center">
-                <div class="text-[10px] uppercase text-slate-400">Antrean</div>
+            <div class="px-3.5 py-2 rounded-lg bg-[#EBF5FA] border border-[#CBE4EE] text-[#0B6B8A] text-center">
+                <div class="text-[10px] font-medium text-slate-500">Antrean</div>
                 <div class="text-lg font-bold code-data">{{ $registration->queue_code }}</div>
             </div>
             <div>
@@ -157,7 +157,7 @@
                         >{{ old('nurse_notes', $mr?->nurse_notes) }}</textarea>
                     </div>
 
-                    <button type="submit" class="w-full py-2 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    <button type="submit" class="w-full py-2 px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
                         Simpan Tanda-Tanda Vital (TTV)
                     </button>
                 </form>
@@ -319,7 +319,7 @@
                             <div class="text-[11px] text-slate-500">Kosongkan tabel obat apabila pasien tidak memerlukan resep obat (langsung ke Kasir/Klaim).</div>
                         </div>
                         @if($canInputSoap && $registration->prescription?->status !== 'diserahkan')
-                            <button type="button" onclick="addMedicineRow()" class="px-3 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                            <button type="button" onclick="addMedicineRow()" class="px-3 py-1 rounded-md border border-[#CBE4EE] bg-[#EBF5FA] hover:bg-[#d6ecf3] text-[#0B6B8A] text-xs font-semibold cursor-pointer">
                                 + Tambah Obat
                             </button>
                         @endif

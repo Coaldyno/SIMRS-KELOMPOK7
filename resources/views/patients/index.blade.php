@@ -21,7 +21,7 @@
                 class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded focus:outline-none focus:border-teal-700"
             >
             <div class="flex gap-2">
-                <button type="submit" class="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" class="px-4 py-2 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
                     Cari Pasien
                 </button>
                 @if($search !== '')

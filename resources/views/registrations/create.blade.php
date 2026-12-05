@@ -33,7 +33,7 @@
                     placeholder="Ketik No. RM, NIK KTP, No. Kartu BPJS, atau Nama Pasien..."
                     class="flex-1 px-3.5 py-2 text-xs border border-slate-300 rounded focus:outline-none focus:border-teal-700"
                 >
-                <button type="submit" class="px-4 py-2 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" class="px-4 py-2 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
                     Cari Data RM
                 </button>
             </form>
@@ -85,7 +85,7 @@
                     <a href="{{ route('registrations.create') }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Ganti Pasien</a>
                 </div>
                 <div class="text-base font-bold text-slate-900">{{ $selectedPatient->name }}</div>
-                <div class="mt-1 inline-block px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-semibold code-data">{{ $selectedPatient->rm_number }}</div>
+                <div class="mt-1 inline-block px-2 py-0.5 rounded bg-[#EBF5FA] border border-[#CBE4EE] text-[#0B6B8A] text-xs font-semibold code-data">{{ $selectedPatient->rm_number }}</div>
 
                 <dl class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
                     <div class="flex justify-between">

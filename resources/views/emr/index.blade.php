@@ -30,7 +30,7 @@
                 </select>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="flex-1 py-1.5 px-3 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" class="flex-1 py-1.5 px-3 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
                     Filter Antrean
                 </button>
                 <a href="{{ route('emr.index') }}" class="py-1.5 px-3 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium">

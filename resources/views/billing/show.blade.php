@@ -174,7 +174,7 @@
                 </div>
 
                 <div class="mt-4 flex gap-2">
-                    <a href="{{ route('billing.print', $registration) }}" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                    <a href="{{ route('billing.print', $registration) }}" target="_blank" class="flex-1 text-center py-2.5 px-4 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
                         Cetak Kuitansi / Lembar Klaim
                     </a>
                 </div>

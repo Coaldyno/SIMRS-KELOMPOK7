@@ -17,9 +17,9 @@
                 <h2 class="text-sm font-semibold text-slate-900">Formulir Identitas Sesuai KTP / Kartu Keluarga</h2>
                 <p class="text-xs text-slate-500">Nomor Rekam Medis diterbitkan otomatis secara sekuensial saat formulir disimpan.</p>
             </div>
-            <div class="px-3.5 py-2 rounded bg-slate-900 text-white text-right shrink-0">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Estimasi No. RM Baru</div>
-                <div class="text-sm font-bold code-data text-teal-400">{{ $nextRmPreview }}</div>
+            <div class="px-3.5 py-2 rounded-lg bg-[#EBF5FA] border border-[#CBE4EE] text-right shrink-0">
+                <div class="text-[11px] font-medium text-slate-500">Estimasi No. RM Baru</div>
+                <div class="text-sm font-bold code-data text-[#0B6B8A]">{{ $nextRmPreview }}</div>
             </div>
         </div>
 
