@@ -182,7 +182,7 @@ class MedicalRecordController extends Controller
         ]);
 
         $icdRecord = Icd10Code::query()->where('code', strtoupper(trim($validated['icd10_code'])))->first();
-        $diagnosisName = $validated['diagnosis_name'] ?: ($icdRecord?->name_id ?? 'Diagnosa Klinis Rawat Jalan');
+        $diagnosisName = ($validated['diagnosis_name'] ?? null) ?: ($icdRecord?->name_id ?? 'Diagnosa Klinis Rawat Jalan');
 
         $validPrescriptionRows = collect($validated['items'] ?? [])
             ->filter(fn ($row) => ! empty($row['medicine_id']) && ! empty($row['quantity']))
@@ -210,9 +210,9 @@ class MedicalRecordController extends Controller
                 [
                     'patient_id' => $registration->patient_id,
                     'doctor_id' => $registration->doctor_id,
-                    'blood_pressure' => $validated['blood_pressure'] ?: $existingMr?->blood_pressure,
-                    'temperature' => $validated['temperature'] ?: $existingMr?->temperature,
-                    'weight' => $validated['weight'] ?: $existingMr?->weight,
+                    'blood_pressure' => ($validated['blood_pressure'] ?? null) ?: $existingMr?->blood_pressure,
+                    'temperature' => ($validated['temperature'] ?? null) ?: $existingMr?->temperature,
+                    'weight' => ($validated['weight'] ?? null) ?: $existingMr?->weight,
                     'subjective' => $validated['subjective'],
                     'objective' => $validated['objective'],
                     'icd10_code' => strtoupper(trim($validated['icd10_code'])),
@@ -254,7 +254,7 @@ class MedicalRecordController extends Controller
                                 'prescription_id' => $prescription->id,
                                 'medicine_id' => $medicine->id,
                                 'quantity' => $qty,
-                                'dosage' => $row['dosage'] ?: '3 x 1 sehari',
+                                'dosage' => ($row['dosage'] ?? null) ?: '3 x 1 sehari',
                                 'instructions' => $row['instructions'] ?? 'Sesudah makan',
                                 'unit_price' => $unitPrice,
                                 'subtotal' => $qty * $unitPrice,

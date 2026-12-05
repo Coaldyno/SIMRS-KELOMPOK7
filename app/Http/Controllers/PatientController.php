@@ -66,7 +66,7 @@ class PatientController extends Controller
                 'rm_number' => Patient::generateNextRmNumber(),
                 'nik' => $validated['nik'],
                 'kk_number' => $validated['kk_number'] ?? null,
-                'bpjs_number' => $validated['bpjs_number'] ? trim($validated['bpjs_number']) : null,
+                'bpjs_number' => ! empty($validated['bpjs_number']) ? trim($validated['bpjs_number']) : null,
                 'name' => $validated['name'],
                 'gender' => $validated['gender'],
                 'birth_place' => $validated['birth_place'] ?? null,

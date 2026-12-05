@@ -118,7 +118,7 @@ class ApmController extends Controller
                 'registration_channel' => 'apm',
                 'payment_type' => $validated['payment_type'],
                 'guarantor_notes' => $isBpjs ? 'BPJS Kesehatan (Check-In APM)' : 'Pasien Umum (Check-In APM)',
-                'referral_number' => $isBpjs ? trim((string) $validated['referral_number']) : null,
+                'referral_number' => $isBpjs ? trim((string) ($validated['referral_number'] ?? '')) : null,
                 'sep_number' => $isBpjs ? Registration::generateSepNumber($today) : null,
                 'fingerprint_verified' => $isBpjs ? $request->boolean('fingerprint_verified') : false,
                 'complaint_initial' => $validated['complaint_initial'] ?? null,
