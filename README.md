@@ -1,58 +1,184 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="./frontend/assets/logo.png" alt="Logo SIMRS RSUD Sehat Sentosa" width="96">
 </p>
 
-## About Laravel
+<h1 align="center">SIMRS RSUD Sehat Sentosa — Instalasi Rawat Jalan (IRJ)</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  Sistem Informasi Manajemen Rumah Sakit (SIMRS) terpadu untuk pelayanan <strong>Instalasi Rawat Jalan</strong> dari pendaftaran pasien & Anjungan Mandiri (APM), pemeriksaan klinis EMR (TTV, SOAP & ICD-10), pelayanan E-Resep Farmasi, hingga Kasir, Verifikasi Klaim BPJS/JKN, dan Laporan Operasional.<br>
+  <strong>Proyek Kelompok 7</strong>
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 1. Tech Stack & Framework yang Digunakan
 
-## Learning Laravel
+Proyek ini dibangun dengan arsitektur terpisah secara rapi antara direktori **`backend/`** (logika bisnis, autentikasi, dan basis data) dan **`frontend/`** (antarmuka pengguna, aset gaya, dan *bundler*):
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Lapisan | Teknologi / Framework | Kegunaan dalam Sistem |
+| :--- | :--- | :--- |
+| **Backend Framework** | **Laravel 13** (`PHP 8.3+ / 8.4`) | Arsitektur MVC, routing modular per anggota, validasi medis, autentikasi multi-role, dan transaksi database (`DB::transaction`) |
+| **ORM & Database** | **Eloquent ORM + MySQL / MariaDB** | Pengelolaan 11 tabel relasional SIMRS (`simrs_irj`), *migration* terpusat, dan *seeder* data rumah sakit |
+| **Frontend View & UI** | **Laravel Blade + Tailwind CSS v4** | Antarmuka klinis bersih (*clean light medical workspace*), tipografi `Plus Jakarta Sans` (`tabular-nums`), mode layar sentuh Kiosk APM, serta layout cetak dokumen (`@media print`) |
+| **Asset Bundler** | **Vite 8** (`laravel-vite-plugin`) | Kompilasi cepat stylesheet CSS & JavaScript dari folder `frontend/` ke `backend/public/build/` |
+| **Automated Testing** | **PHPUnit 12** | Pengujian otomatis alur *end-to-end* dari Tahap 1 hingga Tahap 4 |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 2. Struktur Folder Repositori (`backend/` & `frontend/`)
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+SIMRS-KELOMPOK7/
+├── backend/                              # Seluruh kode server, database & logika bisnis (Laravel)
+│   ├── app/
+│   │   ├── Http/Controllers/             # Controller tiap modul anggota (Master, APM, Patient, EMR, Pharmacy, Billing)
+│   │   ├── Http/Middleware/              # Middleware proteksi hak akses per jabatan (EnsureUserHasRole)
+│   │   └── Models/                       # 11 Model Eloquent & generator nomor otomatis (RM, Antrean, SEP, Invoice)
+│   ├── config/                           # Konfigurasi sistem (termasuk pemetaan view ke ../frontend/views)
+│   ├── database/
+│   │   ├── migrations/                   # Skema tabel database SIMRS terpusat
+│   │   └── seeders/DatabaseSeeder.php    # Data awal akun petugas, poliklinik, dokter, obat, ICD-10 & pasien sampel
+│   ├── public/                           # Entry point HTTP, logo/favicon publik & hasil kompilasi build aset
+│   ├── routes/
+│   │   ├── web.php                       # Pemuat rute utama & autentikasi
+│   │   └── modules/                      # File rute terpisah untuk 5 anggota (bebas merge conflict)
+│   └── tests/Feature/                    # Pengujian otomatis alur rawat jalan end-to-end
+│
+├── frontend/                             # Seluruh kode antarmuka pengguna (UI) & konfigurasi aset
+│   ├── assets/                           # Master aset logo & ikon resmi rumah sakit
+│   ├── css/app.css                       # Konfigurasi tema warna medis, tipografi & aturan cetak Tailwind v4
+│   ├── js/app.js                         # Skrip sisi klien
+│   ├── views/                            # Template halaman antarmuka per modul anggota
+│   │   ├── layouts/                      # Layout ruang kerja petugas (app) & layar sentuh mandiri (kiosk)
+│   │   ├── auth/                         # Halaman login multi-role petugas
+│   │   ├── master/                       # Halaman CRUD Poliklinik, Dokter & Obat (Aulia)
+│   │   ├── apm/                          # Layar Kiosk Check-In Anjungan Mandiri & cetak struk (Aulia)
+│   │   ├── patients/                     # Master Pasien & form penerbitan No. RM baru (Zaka)
+│   │   ├── registrations/                # Registrasi kunjungan poli, validasi SEP BPJS & antrean (Zaka)
+│   │   ├── emr/                          # Pemeriksaan TTV Perawat, SOAP + ICD-10 + E-Resep Dokter (Agnes)
+│   │   ├── pharmacy/                     # Antrean E-Resep, telaah farmasi & penyerahan obat (Audrey)
+│   │   └── billing/                      # Kasir Umum, verifikasi klaim JKN & laporan kunjungan (Dino)
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docs/                                 # Dokumen PDF Flowchart resmi alur pelayanan IRJ
+└── README.md
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 3. Alur Pelayanan SIMRS Rawat Jalan (Tahap 1 – Tahap 4)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Alur kerja sistem dirancang mengikuti standar pelayanan **Instalasi Rawat Jalan (IRJ)** pada dokumen [docs/IRJ Patient Registration and Care Flow-2026-12-03-120526.pdf](./docs/IRJ%20Patient%20Registration%20and%20Care%20Flow-2026-12-03-120526.pdf):
 
-## Code of Conduct
+```mermaid
+flowchart TD
+    Start["Pasien Datang / Akses Sistem"] --> CekPasien{"Status Pasien?"}
+    CekPasien -->|"Pasien Baru"| LoketBaru["Loket: Verifikasi KTP/KK & Terbitkan No. RM Otomatis (patients)"]
+    CekPasien -->|"Pasien Lama"| Kanal{"Kanal Pendaftaran?"}
+    Kanal -->|"Langsung ke Loket"| LoketLama["Loket: Cari No. RM & Cek Surat Kontrol / Rujukan"]
+    Kanal -->|"Mandiri / Kiosk"| APM["Anjungan Mandiri (APM): Check-In & Cetak Struk Antrean"]
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    LoketBaru --> Penjamin{"Jenis Penjamin?"}
+    LoketLama --> Penjamin
+    APM --> Penjamin
 
-## Security Vulnerabilities
+    Penjamin -->|"Umum / Mandiri"| RegUmum["Simpan Registrasi + Karcis Pendaftaran (registrations)"]
+    Penjamin -->|"BPJS / JKN"| RegBPJS["Validasi Rujukan + Fingerprint + Terbitkan SEP (registrations)"]
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    RegUmum --> TungguPoli["Ruang Tunggu Poliklinik (Status: menunggu)"]
+    RegBPJS --> TungguPoli
 
-## License
+    TungguPoli --> Perawat["Perawat Poli: Klik Panggil/Periksa & Input TTV (Status: diperiksa)"]
+    Perawat --> Dokter["Dokter Poli: Pemeriksaan SOAP, Kode ICD-10 & Rencana Terapi (medical_records)"]
+    Dokter --> TindakLanjut{"Tindak Lanjut Dokter?"}
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    TindakLanjut -->|"Penunjang Diagnostik"| Lab["Order Lab / Radiologi"] --> Dokter
+    TindakLanjut -->|"Rujuk Internal"| Rujuk["Surat Rujukan Internal Antar Poli"] --> TungguPoli
+    TindakLanjut -->|"Perlu Kontrol Ulang"| SKDP["Terbitkan Surat Kontrol (SKDP) -> Status: selesai"] --> AdaResep{"Ada E-Resep?"}
+    TindakLanjut -->|"Selesai Layanan"| SelesaiPoli["Simpan Catatan Medis -> Status: selesai"] --> AdaResep
+
+    AdaResep -->|"Ya"| Farmasi["Depo Farmasi IRJ: Telaah Resep 3 Tepat & Konfirmasi Obat Diserahkan"]
+    AdaResep -->|"Tidak"| Kasir["Kasir & Klaim: Rekap Biaya Otomatis"]
+    Farmasi --> Kasir
+
+    Kasir --> Penyelesaian{"Penyelesaian Administrasi"}
+    Penyelesaian -->|"Pasien Umum"| BayarUmum["Pembayaran Tunai / QRIS / Debit & Cetak Kuitansi Lunas"]
+    Penyelesaian -->|"Pasien BPJS"| KlaimBPJS["Verifikasi Kelengkapan SEP & Kode ICD-10 untuk Klaim JKN"]
+    BayarUmum --> Pulang["Pasien Pulang & Tercatat di Laporan Harian"]
+    KlaimBPJS --> Pulang
+```
+
+### Penjelasan Detail Tiap Tahapan:
+1. **Tahap 1 — Pendaftaran & Penerbitan Antrean (Loket / APM)**
+   - **Pasien Baru**: Petugas Loket membuka form tambah pasien baru, memverifikasi KTP/KK, dan sistem menerbitkan **Nomor Rekam Medis (`RM-YYYY-XXXX`)** otomatis ke tabel `patients`.
+   - **Pasien Lama**: Dapat melakukan *check-in* mandiri tanpa login di layar **Anjungan Mandiri (`/apm`)** atau dicari oleh petugas Loket menggunakan `No. RM`, `NIK`, maupun `No. Kartu BPJS`.
+   - **Registrasi & Nomor Antrean**: Pemilihan Poliklinik, Dokter pemeriksa, dan Penjamin (`Umum` atau `BPJS` lengkap dengan validasi No. Rujukan, *Fingerprint*, dan penerbitan `No. SEP`). Sistem menyimpan kunjungan ke tabel `registrations` berstatus `menunggu` dan menerbitkan kode antrean per poli (`A-001`, `B-001`, dst.).
+2. **Tahap 2 — Skrining & Pemeriksaan Medis (Perawat & Dokter Poliklinik)**
+   - **Pemanggilan Pasien**: Perawat atau Dokter mengklik tombol **Panggil / Periksa** sehingga status kunjungan berubah menjadi `diperiksa`.
+   - **Asesmen Awal (Perawat)**: Menginput Tanda-Tanda Vital (**TTV**) meliputi Tekanan Darah (`mmHg`), Suhu Tubuh (`°C`), Berat Badan (`kg`), Tinggi Badan, dan Nadi.
+   - **Pemeriksaan Klinis (Dokter)**: Mengisi catatan **SOAP** (*Subjective*, *Objective*, *Assessment* berupa kode diagnosa **ICD-10**, serta *Plan* terapi & **E-Resep** obat) ke tabel `medical_records`. Setelah disimpan final, status kunjungan berubah menjadi `selesai`.
+3. **Tahap 3 — Pengambilan Obat (Instalasi Farmasi IRJ)**
+   - Apabila Dokter menuliskan obat pada bagian *Plan / E-Resep*, data resep otomatis tampil di layar antrean petugas **Depo Farmasi IRJ**.
+   - Apoteker melakukan telaah resep (*Tepat Pasien, Tepat Obat, Tepat Dosis*), mencetak etiket, lalu menekan **Konfirmasi Obat Diserahkan** yang otomatis mengurangi stok obat di tabel `medicines`. *(Jika tidak ada resep obat, pasien langsung melewati tahap ini menuju Kasir/Klaim).*
+4. **Tahap 4 — Penyelesaian Administrasi, Pulang & Pelaporan (Kasir / Klaim)**
+   - **Rekap Biaya Otomatis**: Sistem mengakumulasikan **Biaya Pendaftaran Poli + Jasa Konsultasi Dokter + Harga Obat E-Resep**.
+   - **Pembayaran / Verifikasi Klaim**: Pasien **Umum** melunasi tagihan di kasir (hitung kembalian otomatis & cetak kuitansi resmi), sedangkan pasien **BPJS** diverifikasi kelengkapan berkas **SEP** dan kode diagnosa **ICD-10**-nya untuk pengajuan klaim JKN.
+   - **Laporan Operasional**: Seluruh kunjungan terekam permanen pada halaman **Laporan Kunjungan Harian & Rekapitulasi per Poliklinik** (mendukung cetak A4 dan unduh CSV/Excel).
+
+---
+
+## 4. Pembagian Tugas Anggota Kelompok 7
+
+| No | Nama Anggota | Branch Git | Modul Tanggung Jawab | File Utama (`backend/` & `frontend/`) |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Aulia** | `fitur-master-apm` | Setup Inti, Master Data & Anjungan Mandiri (APM) | Migrasi & Seeder DB, `MasterController.php`, `ApmController.php`, `frontend/views/master/`, `frontend/views/apm/` |
+| 2 | **Zaka** | `fitur-pasien-registrasi` | Loket Pendaftaran & Master Pasien | `PatientController.php`, `RegistrationController.php`, `frontend/views/patients/`, `frontend/views/registrations/` |
+| 3 | **Agnes** | `fitur-emr-poliklinik` | Poliklinik: Perawat & Dokter (EMR) | `MedicalRecordController.php`, `frontend/views/emr/` |
+| 4 | **Audrey** | `fitur-farmasi-rajal` | Instalasi Farmasi Rawat Jalan (E-Resep) | `PharmacyController.php`, `frontend/views/pharmacy/` |
+| 5 | **Dino** | `fitur-kasir-laporan` | Kasir, Billing, Klaim JKN & Rekap Laporan | `BillingController.php`, `frontend/views/billing/` |
+
+---
+
+## 5. Cara Instalasi & Menjalankan Proyek di Laptop Masing-Masing
+
+### Prasyarat
+- **PHP >= 8.3 / 8.4**, **Composer**, dan **Node.js** (bisa diinstal praktis lewat [Laravel Herd](https://herd.laravel.com/windows) atau XAMPP/installer resmi)
+- **MySQL / MariaDB** berjalan di port `3306` (bisa melalui **XAMPP** atau **DBngin**)
+- Buat database kosong bernama **`simrs_irj`** (di phpMyAdmin / TablePlus, atau biarkan Laravel membuatnya otomatis saat migrasi)
+
+### Langkah Menjalankan
+```powershell
+# 1. Clone repositori GitHub
+git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git
+cd SIMRS-KELOMPOK7/backend
+
+# 2. Jalankan setup otomatis (install paket backend, buat .env, migrasi DB, install & build frontend)
+composer run setup
+
+# 3. Isi data awal rumah sakit (akun semua role, poli, dokter, obat, ICD-10 & pasien sampel)
+php artisan db:seed
+
+# 4. Nyalakan server lokal
+php artisan serve
+```
+
+Buka browser ke **`http://127.0.0.1:8000`** (atau **`http://127.0.0.1:8000/apm`** untuk layar Kiosk Anjungan Mandiri).
+
+*(Jika Anda mengubah file tampilan CSS/Blade di folder `frontend/` dan ingin mem-build ulang aset secara manual, jalankan `cd ../frontend` lalu `npm run build`).*
+
+---
+
+## 6. Akun Login Simulasi Multi-Role
+
+Seluruh akun simulasi di bawah memiliki kata sandi yang sama: **`password`**
+
+| Unit / Peran | Username | Nama Petugas pada Seeder | Hak Akses Utama |
+| :--- | :--- | :--- | :--- |
+| **Kiosk Pasien Lama** | *(Tanpa Login)* | Publik / Mandiri | `/apm` (Check-In Anjungan Mandiri) |
+| **Administrator** | `admin` | Aulia (Admin & Master Data) | Master Poliklinik, Dokter, Obat & seluruh modul |
+| **Loket Pendaftaran** | `loket` | Zaka (Petugas Loket IRJ) | Master Pasien (`No. RM`) & Registrasi Antrean Poli |
+| **Perawat Poli** | `perawat` | Ns. Agnes, S.Kep | Pemanggilan antrean & input asesmen TTV |
+| **Dokter Spesialis / Umum** | `dokter` / `dokter.umum` | dr. Hendra Wijaya, Sp.PD / dr. Ratna Sari | Pemeriksaan SOAP, ICD-10, E-Resep & Tindak Lanjut |
+| **Farmasi Rawat Jalan** | `farmasi` | apt. Audrey, S.Farm | Telaah E-Resep, Etiket & Konfirmasi Obat Diserahkan |
+| **Kasir & Klaim JKN** | `kasir` | Dino (Kasir & Klaim JKN) | Pembayaran Umum, Verifikasi Klaim BPJS & Laporan IRJ |
