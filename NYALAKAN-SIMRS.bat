@@ -5,7 +5,7 @@ cd /d "%~dp0"
 
 echo ======================================================================
 echo   SIMRS RSUD SEHAT SENTOSA - INSTALASI RAWAT JALAN (KELOMPOK 7)
-echo   Launcher Otomatis Satu Klik (Database + Setup + Web Server)
+echo   Launcher Otomatis Satu Klik (Local MySQL / TiDB Cloud + Web Server)
 echo ======================================================================
 echo.
 
@@ -20,31 +20,9 @@ if errorlevel 1 goto NO_PHP
 php -r "exit(PHP_VERSION_ID >= 80300 ? 0 : 1);"
 if errorlevel 1 goto OLD_PHP
 
-echo [1/5] Memeriksa koneksi Database MySQL (Port 3306)...
-php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
-if not errorlevel 1 goto MYSQL_READY
-
-echo       MySQL belum menyala. Mencoba menyalakan MySQL XAMPP secara otomatis...
-if exist "C:\xampp\mysql\bin\mysqld.exe" (
-    start "" /B "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini"
-    timeout /t 4 /nobreak >nul
-) else if exist "D:\xampp\mysql\bin\mysqld.exe" (
-    start "" /B "D:\xampp\mysql\bin\mysqld.exe" --defaults-file="D:\xampp\mysql\bin\my.ini"
-    timeout /t 4 /nobreak >nul
-)
-
-php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
-if errorlevel 1 goto NO_MYSQL
-
-:MYSQL_READY
-php -r "$pdo = new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); $pdo->exec('CREATE DATABASE IF NOT EXISTS simrs_irj CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');"
-if errorlevel 1 goto NO_MYSQL
-echo       Database MySQL aktif dan database [simrs_irj] siap.
-echo.
-
 cd /d "%~dp0backend"
 
-echo [2/5] Memeriksa paket Backend Laravel...
+echo [1/5] Memeriksa paket Backend Laravel...
 if exist "vendor\autoload.php" goto VENDOR_READY
 
 where composer >nul 2>nul
@@ -58,7 +36,7 @@ if errorlevel 1 goto SETUP_FAILED
 echo       Paket Laravel siap.
 echo.
 
-echo [3/5] Memeriksa file konfigurasi .env...
+echo [2/5] Memeriksa file konfigurasi .env...
 if not exist ".env" (
     copy /Y ".env.example" ".env" >nul
     php artisan key:generate --ansi
@@ -66,7 +44,43 @@ if not exist ".env" (
 echo       Konfigurasi .env siap.
 echo.
 
+echo [3/5] Memeriksa koneksi Database (Local MySQL / TiDB Cloud)...
+php -r "$env = is_file('.env') ? file_get_contents('.env') : ''; preg_match('/^DB_HOST=(.*)$/m', $env, $m); $h = trim($m[1] ?? '127.0.0.1', \" \t\n\r\0\x0B\\\"\"); exit(in_array($h, ['127.0.0.1', 'localhost', ''], true) ? 0 : 2);"
+if errorlevel 2 goto CLOUD_DB_CHECK
+
+REM --- Mode Local MySQL (127.0.0.1:3306) ---
+php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
+if not errorlevel 1 goto LOCAL_MYSQL_READY
+
+echo       MySQL lokal belum menyala. Mencoba menyalakan MySQL XAMPP otomatis...
+if exist "C:\xampp\mysql\bin\mysqld.exe" (
+    start "" /B "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini"
+    timeout /t 4 /nobreak >nul
+) else if exist "D:\xampp\mysql\bin\mysqld.exe" (
+    start "" /B "D:\xampp\mysql\bin\mysqld.exe" --defaults-file="D:\xampp\mysql\bin\my.ini"
+    timeout /t 4 /nobreak >nul
+)
+
+php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
+if errorlevel 1 goto NO_MYSQL
+
+:LOCAL_MYSQL_READY
+php -r "$pdo = new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); $pdo->exec('CREATE DATABASE IF NOT EXISTS simrs_irj CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');"
+if errorlevel 1 goto NO_MYSQL
+echo       Database MySQL Lokal aktif dan database [simrs_irj] siap.
+echo.
+goto MIGRATE_STEP
+
+:CLOUD_DB_CHECK
+echo       Terdeteksi konfigurasi Cloud Database bersama (TiDB / Remote MySQL).
+php -r "require 'vendor/autoload.php'; $dotenv = Dotenv\Dotenv::createImmutable(__DIR__); $dotenv->safeLoad(); $h = $_ENV['DB_HOST'] ?? ''; $p = $_ENV['DB_PORT'] ?? '4000'; $d = $_ENV['DB_DATABASE'] ?? 'simrs_irj'; $u = $_ENV['DB_USERNAME'] ?? ''; $pw = $_ENV['DB_PASSWORD'] ?? ''; $opts = str_contains($h, 'tidbcloud.com') ? [Pdo\Mysql::ATTR_SSL_CA => __DIR__.'/database/certs/cacert.pem'] : []; $pdo = new PDO(\"mysql:host={$h};port={$p}\", $u, $pw, $opts); $pdo->exec(\"CREATE DATABASE IF NOT EXISTS `{$d}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\");"
+if errorlevel 1 goto CLOUD_DB_FAILED
+echo       Berhasil terhubung ke Cloud Database bersama!
+echo.
+
+:MIGRATE_STEP
 echo [4/5] Menyiapkan tabel database dan data awal rumah sakit...
+php artisan config:clear >nul 2>nul
 php artisan migrate --force --ansi
 if errorlevel 1 goto SETUP_FAILED
 
@@ -138,9 +152,17 @@ pause
 exit /b 1
 
 :NO_MYSQL
-echo [ERROR] Tidak dapat terhubung ke MySQL di 127.0.0.1:3306.
+echo [ERROR] Tidak dapat terhubung ke MySQL Lokal di 127.0.0.1:3306.
 echo Silakan buka XAMPP Control Panel (atau DBngin) lalu klik START pada MySQL,
 echo kemudian klik dua kali kembali file NYALAKAN-SIMRS.bat ini.
+echo.
+pause
+exit /b 1
+
+:CLOUD_DB_FAILED
+echo [ERROR] Gagal terhubung ke Cloud Database (TiDB Cloud).
+echo Pastikan laptop terhubung ke internet dan DB_HOST, DB_USERNAME, serta DB_PASSWORD
+echo pada file backend\.env sudah sesuai dengan halaman Connect di TiDB Cloud.
 echo.
 pause
 exit /b 1

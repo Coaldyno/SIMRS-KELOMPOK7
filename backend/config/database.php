@@ -60,7 +60,11 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    (filter_var(env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN) || str_contains((string) env('DB_HOST', ''), 'tidbcloud.com'))
+                        ? base_path('database/certs/cacert.pem')
+                        : null
+                ),
             ]) : [],
         ],
 
@@ -80,7 +84,11 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    (filter_var(env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN) || str_contains((string) env('DB_HOST', ''), 'tidbcloud.com'))
+                        ? base_path('database/certs/cacert.pem')
+                        : null
+                ),
             ]) : [],
         ],
 
