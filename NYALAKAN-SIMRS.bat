@@ -5,11 +5,11 @@ cd /d "%~dp0"
 
 echo ======================================================================
 echo   SIMRS RSUD SEHAT SENTOSA - INSTALASI RAWAT JALAN (KELOMPOK 7)
-echo   Launcher Otomatis Satu Klik (Local MySQL / TiDB Cloud + Web Server)
+echo   Launcher Otomatis Satu Klik (TiDB Cloud / Local MySQL + Web Server)
 echo ======================================================================
 echo.
 
-REM Prioritaskan Laravel Herd bila terpasang, serta tambahkan fallback XAMPP/Laragon
+REM Prioritaskan Laravel Herd bila terpasang, serta tambahkan fallback XAMPP
 if exist "%USERPROFILE%\.config\herd\bin\php.exe" set "PATH=%USERPROFILE%\.config\herd\bin;%PATH%"
 if exist "C:\xampp\php\php.exe" set "PATH=%PATH%;C:\xampp\php"
 if exist "D:\xampp\php\php.exe" set "PATH=%PATH%;D:\xampp\php"
@@ -44,13 +44,13 @@ if not exist ".env" (
 echo       Konfigurasi .env siap.
 echo.
 
-echo [3/5] Memeriksa koneksi Database (Local MySQL / TiDB Cloud)...
-php -r "$env = is_file('.env') ? file_get_contents('.env') : ''; preg_match('/^DB_HOST=(.*)$/m', $env, $m); $h = trim($m[1] ?? '127.0.0.1', \" \t\n\r\0\x0B\\\"\"); exit(in_array($h, ['127.0.0.1', 'localhost', ''], true) ? 0 : 2);"
-if errorlevel 2 goto CLOUD_DB_CHECK
+echo [3/5] Memeriksa koneksi Database...
+php database/ensure_db.php is-cloud
+if not errorlevel 1 goto CHECK_CLOUD_DB
 
-REM --- Mode Local MySQL (127.0.0.1:3306) ---
-php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
-if not errorlevel 1 goto LOCAL_MYSQL_READY
+REM Mode MySQL Lokal (127.0.0.1:3306)
+php database/ensure_db.php probe
+if not errorlevel 1 goto MIGRATE_STEP
 
 echo       MySQL lokal belum menyala. Mencoba menyalakan MySQL XAMPP otomatis...
 if exist "C:\xampp\mysql\bin\mysqld.exe" (
@@ -61,24 +61,16 @@ if exist "C:\xampp\mysql\bin\mysqld.exe" (
     timeout /t 4 /nobreak >nul
 )
 
-php -r "try { new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); exit(0); } catch (Throwable $e) { exit(1); }" >nul 2>nul
+php database/ensure_db.php ensure
 if errorlevel 1 goto NO_MYSQL
-
-:LOCAL_MYSQL_READY
-php -r "$pdo = new PDO('mysql:host=127.0.0.1;port=3306', 'root', ''); $pdo->exec('CREATE DATABASE IF NOT EXISTS simrs_irj CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');"
-if errorlevel 1 goto NO_MYSQL
-echo       Database MySQL Lokal aktif dan database [simrs_irj] siap.
-echo.
 goto MIGRATE_STEP
 
-:CLOUD_DB_CHECK
-echo       Terdeteksi konfigurasi Cloud Database bersama (TiDB / Remote MySQL).
-php -r "require 'vendor/autoload.php'; $dotenv = Dotenv\Dotenv::createImmutable(__DIR__); $dotenv->safeLoad(); $h = $_ENV['DB_HOST'] ?? ''; $p = $_ENV['DB_PORT'] ?? '4000'; $d = $_ENV['DB_DATABASE'] ?? 'simrs_irj'; $u = $_ENV['DB_USERNAME'] ?? ''; $pw = $_ENV['DB_PASSWORD'] ?? ''; $opts = str_contains($h, 'tidbcloud.com') ? [Pdo\Mysql::ATTR_SSL_CA => __DIR__.'/database/certs/cacert.pem'] : []; $pdo = new PDO(\"mysql:host={$h};port={$p}\", $u, $pw, $opts); $pdo->exec(\"CREATE DATABASE IF NOT EXISTS `{$d}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\");"
+:CHECK_CLOUD_DB
+php database/ensure_db.php ensure
 if errorlevel 1 goto CLOUD_DB_FAILED
-echo       Berhasil terhubung ke Cloud Database bersama!
-echo.
 
 :MIGRATE_STEP
+echo.
 echo [4/5] Menyiapkan tabel database dan data awal rumah sakit...
 php artisan config:clear >nul 2>nul
 php artisan migrate --force --ansi
