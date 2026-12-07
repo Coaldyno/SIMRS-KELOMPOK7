@@ -62,6 +62,8 @@ SIMRS-KELOMPOK7/
 │   └── vite.config.js
 │
 ├── docs/                                 # Dokumen PDF Flowchart resmi alur pelayanan IRJ
+├── NYALAKAN-SIMRS.bat                    # Launcher otomatis 1-klik (Nyalakan MySQL + Setup + Buka SIMRS)
+├── MATIKAN-SIMRS.bat                     # Penghenti server lokal SIMRS (Port 8000)
 └── README.md
 ```
 
@@ -147,7 +149,17 @@ flowchart TD
 - **MySQL / MariaDB** berjalan di port `3306` (bisa melalui **XAMPP** atau **DBngin**)
 - Buat database kosong bernama **`simrs_irj`** (di phpMyAdmin / TablePlus, atau biarkan Laravel membuatnya otomatis saat migrasi)
 
-### Langkah Menjalankan
+### Cara Paling Mudah (1 Klik untuk Windows)
+Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git`:
+1. Buka folder `SIMRS-KELOMPOK7` di **File Explorer**.
+2. Klik dua kali (**double-click**) file **`NYALAKAN-SIMRS.bat`**.
+3. Script tersebut secara otomatis akan:
+   - Menyalakan database MySQL XAMPP (jika belum menyala) dan membuat database `simrs_irj`,
+   - Menjalankan `composer install`, membuat `.env`, menjalankan migrasi 11 tabel, dan mengisi data awal (*seeder*) apabila baru pertama kali dibuka,
+   - Menyalakan server Laravel di port `8000` dan langsung membuka **`http://127.0.0.1:8000`** di browser Anda.
+4. Untuk menghentikan server setelah selesai digunakan, tutup jendela CMD tersebut atau klik dua kali **`MATIKAN-SIMRS.bat`**.
+
+### Langkah Manual via Terminal (Alternatif)
 ```powershell
 # 1. Clone repositori GitHub
 git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git
