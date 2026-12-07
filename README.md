@@ -142,24 +142,42 @@ flowchart TD
 
 ---
 
-## 5. Cara Instalasi & Menjalankan Proyek di Laptop Masing-Masing
+## 5. Spesifikasi Minimum, Tools Wajib & Cara Menjalankan Proyek
 
-### Prasyarat
-- **PHP >= 8.3 / 8.4**, **Composer**, dan **Node.js** (bisa diinstal praktis lewat [Laravel Herd](https://herd.laravel.com/windows) atau XAMPP/installer resmi)
-- **MySQL / MariaDB** berjalan di port `3306` (bisa melalui **XAMPP** atau **DBngin**)
-- Buat database kosong bernama **`simrs_irj`** (di phpMyAdmin / TablePlus, atau biarkan Laravel membuatnya otomatis saat migrasi)
+Agar website dapat berjalan dengan lancar di laptop masing-masing anggota, pastikan perangkat memenuhi spesifikasi dan telah memasang *tools* berikut:
 
-### Cara Paling Mudah (1 Klik untuk Windows)
+### A. Daftar Tools & Versi yang Wajib Di-Download
+
+| No | Nama Tool / Aplikasi | Versi yang Diperlukan | Fungsi & Link Download Resmi | Cara Cek di Terminal |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **Git** | Versi terbaru (`2.x+`) | Mengunduh (*clone/pull*) & mengunggah kode ke GitHub — [Download Git](https://git-scm.com/download/win) | `git --version` |
+| 2 | **PHP** | **Minimal PHP `8.3` atau `8.4`** *(Wajib, tidak bisa PHP 8.0–8.2)* | Bahasa server untuk menjalankan Laravel 13 (ekstensi aktif: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip`) | `php -v` |
+| 3 | **Composer** | Versi **`2.7+` / `2.8+`** | Menginstal paket *library* PHP Laravel di folder `backend/` — [Download Composer](https://getcomposer.org/download/) | `composer -V` |
+| 4 | **MySQL / MariaDB** | MySQL `8.0+` atau MariaDB `10.4+` (Port `3306`) | Server penyimpanan database `simrs_irj` — bisa memakai **[XAMPP](https://www.apachefriends.org/download.html)** atau **[DBngin](https://dbngin.com/)** | Cek status *Running* di XAMPP / DBngin |
+| 5 | **Node.js & NPM** | Node.js **`20 LTS` / `22+`** *(Opsional jika tidak edit CSS)* | Mem-build ulang Tailwind CSS v4 & Vite di folder `frontend/` *(hasil build sudah disertakan di repo)* — [Download Node.js](https://nodejs.org/) | `node -v` |
+| 6 | **Web Browser** | Chrome / Edge terbaru | Membuka aplikasi di `http://127.0.0.1:8000` & mencetak kuitansi/laporan | — |
+
+> **Rekomendasi Paling Praktis untuk Laptop yang Masih Kosong (Windows):**
+> Daripada menginstal PHP, Composer, dan Node.js satu per satu secara manual (atau terkena masalah PHP bawaan XAMPP lama yang masih versi 8.1/8.2), cukup instal **2 aplikasi gratis** ini:
+> 1. **[Laravel Herd for Windows](https://herd.laravel.com/windows)** — 1x instalasi langsung otomatis memasang **PHP 8.4 + Composer + Node.js** tanpa perlu mengatur *Environment Variables (`PATH`)*.
+> 2. **[XAMPP](https://www.apachefriends.org/download.html)** (nyalakan tombol **Start** pada **MySQL**) *atau* **[DBngin](https://dbngin.com/)** (tambah service **MySQL** port `3306` lalu klik **Start**).
+
+---
+
+### B. Cara Menjalankan Paling Mudah (1 Klik untuk Windows)
+> **Penting:** **JANGAN** membuka proyek ini menggunakan ekstensi **"Go Live" / Live Server VS Code (`127.0.0.1:5500`)** karena Live Server hanya untuk halaman HTML statis dan tidak bisa menjalankan PHP Laravel maupun MySQL.
+
 Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git`:
-1. Buka folder `SIMRS-KELOMPOK7` di **File Explorer**.
+1. Buka folder `SIMRS-KELOMPOK7` di **File Explorer Windows**.
 2. Klik dua kali (**double-click**) file **`NYALAKAN-SIMRS.bat`**.
 3. Script tersebut secara otomatis akan:
+   - Mendeteksi lokasi PHP 8.3/8.4 (Laravel Herd / XAMPP),
    - Menyalakan database MySQL XAMPP (jika belum menyala) dan membuat database `simrs_irj`,
    - Menjalankan `composer install`, membuat `.env`, menjalankan migrasi 11 tabel, dan mengisi data awal (*seeder*) apabila baru pertama kali dibuka,
    - Menyalakan server Laravel di port `8000` dan langsung membuka **`http://127.0.0.1:8000`** di browser Anda.
 4. Untuk menghentikan server setelah selesai digunakan, tutup jendela CMD tersebut atau klik dua kali **`MATIKAN-SIMRS.bat`**.
 
-### Langkah Manual via Terminal (Alternatif)
+### C. Langkah Manual via Terminal (Alternatif Windows / macOS / Linux)
 ```powershell
 # 1. Clone repositori GitHub
 git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git
