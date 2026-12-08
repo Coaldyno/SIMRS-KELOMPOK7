@@ -63,7 +63,7 @@ SIMRS-KELOMPOK7/
 │
 ├── docs/                                 # Dokumen PDF Flowchart resmi alur pelayanan IRJ
 ├── NYALAKAN-SIMRS.bat                    # Launcher otomatis 1-klik (Nyalakan MySQL + Setup + Buka SIMRS)
-├── MATIKAN-SIMRS.bat                     # Penghenti server lokal SIMRS (Port 8000)
+├── MATIKAN-SIMRS.bat                     # Penghenti server lokal SIMRS (Port 8070)
 └── README.md
 ```
 
@@ -155,7 +155,7 @@ Agar website dapat berjalan dengan lancar di laptop masing-masing anggota, pasti
 | 3 | **Composer** | Versi **`2.7+` / `2.8+`** | Menginstal paket *library* PHP Laravel di folder `backend/` — [Download Composer](https://getcomposer.org/download/) | `composer -V` |
 | 4 | **MySQL / MariaDB** | MySQL `8.0+` atau MariaDB `10.4+` (Port `3306`) | Server penyimpanan database `simrs_irj` — bisa memakai **[XAMPP](https://www.apachefriends.org/download.html)** atau **[DBngin](https://dbngin.com/)** | Cek status *Running* di XAMPP / DBngin |
 | 5 | **Node.js & NPM** | Node.js **`20 LTS` / `22+`** *(Opsional jika tidak edit CSS)* | Mem-build ulang Tailwind CSS v4 & Vite di folder `frontend/` *(hasil build sudah disertakan di repo)* — [Download Node.js](https://nodejs.org/) | `node -v` |
-| 6 | **Web Browser** | Chrome / Edge terbaru | Membuka aplikasi di `http://127.0.0.1:8000` & mencetak kuitansi/laporan | — |
+| 6 | **Web Browser** | Chrome / Edge terbaru | Membuka aplikasi di `http://127.0.0.1:8070` & mencetak kuitansi/laporan | — |
 
 > **Rekomendasi Paling Praktis untuk Laptop yang Masih Kosong (Windows):**
 > Daripada menginstal PHP, Composer, dan Node.js satu per satu secara manual (atau terkena masalah PHP bawaan XAMPP lama yang masih versi 8.1/8.2), cukup instal **2 aplikasi gratis** ini:
@@ -174,7 +174,7 @@ Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git`:
    - Mendeteksi lokasi PHP 8.3/8.4 (Laravel Herd / XAMPP),
    - Menyalakan database MySQL XAMPP (jika belum menyala) dan membuat database `simrs_irj`,
    - Menjalankan `composer install`, membuat `.env`, menjalankan migrasi 11 tabel, dan mengisi data awal (*seeder*) apabila baru pertama kali dibuka,
-   - Menyalakan server Laravel di port `8000` dan langsung membuka **`http://127.0.0.1:8000`** di browser Anda.
+   - Menyalakan server Laravel di port `8070` dan langsung membuka **`http://127.0.0.1:8070`** di browser Anda.
 4. Untuk menghentikan server setelah selesai digunakan, tutup jendela CMD tersebut atau klik dua kali **`MATIKAN-SIMRS.bat`**.
 
 ### C. Langkah Manual via Terminal (Alternatif Windows / macOS / Linux)
@@ -189,11 +189,11 @@ composer run setup
 # 3. Isi data awal rumah sakit (akun semua role, poli, dokter, obat, ICD-10 & pasien sampel)
 php artisan db:seed
 
-# 4. Nyalakan server lokal
-php artisan serve
+# 4. Nyalakan server lokal di port khusus SIMRS (8070)
+php artisan serve --port=8070
 ```
 
-Buka browser ke **`http://127.0.0.1:8000`** (atau **`http://127.0.0.1:8000/apm`** untuk layar Kiosk Anjungan Mandiri).
+Buka browser ke **`http://127.0.0.1:8070`** (atau **`http://127.0.0.1:8070/apm`** untuk layar Kiosk Anjungan Mandiri).
 
 *(Jika Anda mengubah file tampilan CSS/Blade di folder `frontend/` dan ingin mem-build ulang aset secara manual, jalankan `cd ../frontend` lalu `npm run build`).*
 

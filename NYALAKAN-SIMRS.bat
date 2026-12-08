@@ -95,26 +95,26 @@ if not exist "public\build\manifest.json" (
 echo       Seluruh tabel dan data SIMRS siap digunakan.
 echo.
 
-echo [5/5] Menyalakan Web Server SIMRS di http://127.0.0.1:8000 ...
-php -r "$fp = @fsockopen('127.0.0.1', 8000, $e, $s, 0.5); if ($fp) { fclose($fp); exit(0); } exit(1);" >nul 2>nul
+echo [5/5] Menyalakan Web Server SIMRS di http://127.0.0.1:8070 ...
+php -r "$fp = @fsockopen('127.0.0.1', 8070, $e, $s, 0.5); if ($fp) { fclose($fp); exit(0); } exit(1);" >nul 2>nul
 if not errorlevel 1 goto ALREADY_RUNNING
 
 echo.
 echo ======================================================================
-echo   SIMRS AKTIF DI: http://127.0.0.1:8000
+echo   SIMRS AKTIF DI: http://127.0.0.1:8070
 echo   Akun Demo     : admin / loket / perawat / dokter / farmasi / kasir
 echo   Kata Sandi    : password
 echo   (Biarkan jendela ini tetap terbuka selama memakai aplikasi)
 echo ======================================================================
 echo.
 
-start "" /B cmd /c "timeout /t 2 /nobreak >nul & start http://127.0.0.1:8000"
-php artisan serve --host=127.0.0.1 --port=8000
+start "" /B cmd /c "timeout /t 2 /nobreak >nul & start http://127.0.0.1:8070"
+php artisan serve --host=127.0.0.1 --port=8070
 goto END
 
 :ALREADY_RUNNING
-echo       Server sudah berjalan di port 8000. Membuka browser...
-start "" "http://127.0.0.1:8000"
+echo       Server sudah berjalan di port 8070. Membuka browser...
+start "" "http://127.0.0.1:8070"
 timeout /t 3 /nobreak >nul
 goto END
 
