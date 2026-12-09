@@ -200,4 +200,51 @@ class PharmacyController extends Controller
 
         return view('pharmacy.receipt', compact('prescription'));
     }
+
+    public function history(Request $request): View
+    {
+        $startDate = $request->query('start_date', now()->subDays(7)->toDateString());
+        $endDate = $request->query('end_date', now()->toDateString());
+
+        $dispensedPrescriptions = Prescription::query()
+            ->with([
+                'registration.patient',
+                'registration.polyclinic',
+                'registration.doctor',
+                'items.medicine',
+                'pharmacist',
+            ])
+            ->where('status', 'diserahkan')
+            ->whereDate('dispensed_at', '>=', $startDate)
+            ->whereDate('dispensed_at', '<=', $endDate)
+            ->orderByDesc('dispensed_at')
+            ->get();
+
+        $topMedicines = PrescriptionItem::query()
+            ->with('medicine')
+            ->whereHas('prescription', function ($query) use ($startDate, $endDate) {
+                $query->where('status', 'diserahkan')
+                    ->whereDate('dispensed_at', '>=', $startDate)
+                    ->whereDate('dispensed_at', '<=', $endDate);
+            })
+            ->selectRaw('medicine_id, SUM(quantity) as total_qty, SUM(subtotal) as total_value')
+            ->groupBy('medicine_id')
+            ->orderByDesc('total_qty')
+            ->limit(8)
+            ->get();
+
+        $metrics = [
+            'prescriptions_count' => $dispensedPrescriptions->count(),
+            'total_items_qty' => (int) $dispensedPrescriptions->sum(fn (Prescription $p) => $p->items->sum('quantity')),
+            'total_drug_value' => (float) $dispensedPrescriptions->sum(fn (Prescription $p) => $p->totalAmount()),
+        ];
+
+        return view('pharmacy.history', compact(
+            'dispensedPrescriptions',
+            'topMedicines',
+            'metrics',
+            'startDate',
+            'endDate'
+        ));
+    }
 }

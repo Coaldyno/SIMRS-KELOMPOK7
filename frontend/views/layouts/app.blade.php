@@ -103,8 +103,13 @@
                             <div class="px-3 mb-1.5 text-[11px] font-semibold text-slate-400">Pelayanan Poliklinik</div>
                             <div class="space-y-0.5">
                                 @if(\Illuminate\Support\Facades\Route::has('emr.index'))
-                                    <a href="{{ route('emr.index') }}" class="{{ $navClass(request()->routeIs('emr.*')) }}">
+                                    <a href="{{ route('emr.index') }}" class="{{ $navClass(request()->routeIs('emr.index') || request()->routeIs('emr.examine') || request()->routeIs('emr.resume') || request()->routeIs('emr.letter')) }}">
                                         <span>Pemeriksaan Medis (EMR)</span>
+                                    </a>
+                                @endif
+                                @if(\Illuminate\Support\Facades\Route::has('emr.icd10'))
+                                    <a href="{{ route('emr.icd10') }}" class="{{ $navClass(request()->routeIs('emr.icd10')) }}">
+                                        <span>Referensi ICD-10</span>
                                     </a>
                                 @endif
                             </div>
@@ -123,6 +128,11 @@
                                 @if(\Illuminate\Support\Facades\Route::has('pharmacy.stock'))
                                     <a href="{{ route('pharmacy.stock') }}" class="{{ $navClass(request()->routeIs('pharmacy.stock')) }}">
                                         <span>Monitoring Stok Obat</span>
+                                    </a>
+                                @endif
+                                @if(\Illuminate\Support\Facades\Route::has('pharmacy.history'))
+                                    <a href="{{ route('pharmacy.history') }}" class="{{ $navClass(request()->routeIs('pharmacy.history')) }}">
+                                        <span>Riwayat Pengeluaran</span>
                                     </a>
                                 @endif
                             </div>

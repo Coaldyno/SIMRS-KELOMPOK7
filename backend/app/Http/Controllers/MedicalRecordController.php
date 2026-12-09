@@ -341,4 +341,37 @@ class MedicalRecordController extends Controller
 
         return view('emr.print_resume', compact('registration'));
     }
+
+    public function icd10Catalog(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+        $chapter = strtoupper(trim((string) $request->query('chapter', '')));
+
+        $codes = Icd10Code::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('code', 'like', "%{$search}%")
+                        ->orWhere('name_id', 'like', "%{$search}%")
+                        ->orWhere('name_en', 'like', "%{$search}%");
+                });
+            })
+            ->when($chapter !== '', fn ($q) => $q->where('code', 'like', "{$chapter}%"))
+            ->orderBy('code')
+            ->get();
+
+        $usageCounts = MedicalRecord::query()
+            ->whereNotNull('icd10_code')
+            ->selectRaw('icd10_code, COUNT(*) as total')
+            ->groupBy('icd10_code')
+            ->pluck('total', 'icd10_code');
+
+        return view('emr.icd10', compact('codes', 'usageCounts', 'search', 'chapter'));
+    }
+
+    public function printFollowUpLetter(Registration $registration): View
+    {
+        $registration->load(['patient', 'polyclinic', 'doctor', 'medicalRecord.referredPolyclinic']);
+
+        return view('emr.print_letter', compact('registration'));
+    }
 }
