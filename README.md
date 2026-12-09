@@ -28,7 +28,7 @@ Proyek ini dibangun dengan arsitektur terpisah secara rapi antara direktori **`b
 ## 2. Struktur Folder Repositori (`backend/` & `frontend/`)
 
 ```text
-SIMRS-KELOMPOK7/
+SIMRS-C-KELOMPOK7/
 ├── backend/                              # Seluruh kode server, database & logika bisnis (Laravel)
 │   ├── app/
 │   │   ├── Http/Controllers/             # Controller tiap modul anggota (Master, APM, Patient, EMR, Pharmacy, Billing)
@@ -165,8 +165,8 @@ Agar website dapat berjalan dengan lancar di laptop masing-masing anggota, pasti
 ### B. Cara Menjalankan Paling Mudah (1 Klik untuk Windows)
 > **Penting:** **JANGAN** membuka proyek ini menggunakan ekstensi **"Go Live" / Live Server VS Code (`127.0.0.1:5500`)** karena Live Server hanya untuk halaman HTML statis dan tidak bisa menjalankan PHP Laravel maupun MySQL.
 
-Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git`:
-1. Buka folder `SIMRS-KELOMPOK7` di **File Explorer Windows**.
+Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-C-KELOMPOK7.git`:
+1. Buka folder `SIMRS-C-KELOMPOK7` di **File Explorer Windows**.
 2. Klik dua kali (**double-click**) file **`NYALAKAN-SIMRS.bat`**.
 3. Script tersebut secara otomatis akan:
    - Mendeteksi lokasi PHP 8.3/8.4 di laptop,
@@ -178,8 +178,8 @@ Setelah melakukan `git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git`:
 ### C. Langkah Manual via Terminal (Alternatif Windows / macOS / Linux)
 ```powershell
 # 1. Clone repositori GitHub
-git clone https://github.com/Coaldyno/SIMRS-KELOMPOK7.git
-cd SIMRS-KELOMPOK7/backend
+git clone https://github.com/Coaldyno/SIMRS-C-KELOMPOK7.git
+cd SIMRS-C-KELOMPOK7/backend
 
 # 2. Jalankan setup otomatis (install paket backend, buat .env, migrasi DB, install & build frontend)
 composer run setup
