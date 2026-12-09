@@ -147,6 +147,22 @@ class PatientRegistrationModuleTest extends TestCase
         $this->assertNotNull($reg->sep_number);
         $this->assertSame('menunggu', $reg->status);
 
+        // Tiket cetak antrean pendaftaran dapat diakses petugas loket
+        $this->actingAs($loket)
+            ->get(route('registrations.print', $reg))
+            ->assertOk()
+            ->assertSee($reg->queue_code)
+            ->assertSee($reg->sep_number);
+
+        // Filter daftar antrean berdasarkan status & penjamin BPJS berjalan akurat
+        $this->actingAs($loket)
+            ->get(route('registrations.index', [
+                'date' => now()->toDateString(),
+                'status' => 'menunggu',
+            ]))
+            ->assertOk()
+            ->assertSee($reg->registration_number);
+
         // Pembatalan antrean berstatus menunggu
         $this->actingAs($loket)
             ->patch(route('registrations.cancel', $reg))

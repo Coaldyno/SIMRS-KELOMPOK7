@@ -98,4 +98,25 @@ class PharmacyModuleTest extends TestCase
         $this->assertNotSame('diserahkan', $prescription->fresh()->status);
         $this->assertSame(2, Medicine::query()->findOrFail($firstItem->medicine_id)->stock);
     }
+
+    public function test_pharmacist_can_filter_low_stock_alerts_and_dispensing_history_log(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $farmasi = User::query()->where('username', 'farmasi')->firstOrFail();
+
+        $this->actingAs($farmasi)
+            ->get(route('pharmacy.stock', ['stock_filter' => 'menipis']))
+            ->assertOk()
+            ->assertSee('Azithromycin 500 mg');
+
+        $dispensed = Prescription::query()->where('status', 'diserahkan')->firstOrFail();
+
+        $this->actingAs($farmasi)
+            ->get(route('pharmacy.history', [
+                'start_date' => now()->subDay()->toDateString(),
+                'end_date' => now()->toDateString(),
+            ]))
+            ->assertOk()
+            ->assertSee($dispensed->prescription_number);
+    }
 }

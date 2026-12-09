@@ -150,4 +150,39 @@ class PolyclinicEmrModuleTest extends TestCase
             ->assertOk()
             ->assertSee('I20.9');
     }
+
+    public function test_clinician_can_search_icd10_catalog_and_print_follow_up_control_letter(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $dokter = User::query()->where('username', 'dokter.umum')->firstOrFail();
+
+        $this->actingAs($dokter)
+            ->get(route('emr.icd10', ['q' => 'Hipertensi']))
+            ->assertOk()
+            ->assertSee('I10')
+            ->assertSee('Hipertensi Esensial');
+
+        $registration = $this->createWaitingRegistration();
+        $followUpDate = now()->addDays(14)->toDateString();
+
+        $this->actingAs($dokter)->post(route('emr.soap.save', $registration), [
+            'blood_pressure' => '148/92',
+            'temperature' => 36.6,
+            'weight' => 64.0,
+            'subjective' => 'Tengkuk terasa berat sejak 3 hari terakhir.',
+            'objective' => 'TD 148/92 mmHg, nadi reguler.',
+            'icd10_code' => 'I10',
+            'plan' => 'Evaluasi tekanan darah ulang 2 minggu ke depan.',
+            'follow_up_type' => 'kontrol_ulang',
+            'follow_up_date' => $followUpDate,
+        ])->assertRedirect(route('emr.index'));
+
+        $registration->refresh();
+        $this->assertNotNull($registration->medicalRecord->control_letter_number);
+
+        $this->actingAs($dokter)
+            ->get(route('emr.letter', $registration))
+            ->assertOk()
+            ->assertSee($registration->medicalRecord->control_letter_number);
+    }
 }
