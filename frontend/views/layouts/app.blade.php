@@ -116,8 +116,13 @@
                             <div class="px-3 mb-1.5 text-[11px] font-semibold text-slate-400">Instalasi Farmasi</div>
                             <div class="space-y-0.5">
                                 @if(\Illuminate\Support\Facades\Route::has('pharmacy.index'))
-                                    <a href="{{ route('pharmacy.index') }}" class="{{ $navClass(request()->routeIs('pharmacy.*')) }}">
+                                    <a href="{{ route('pharmacy.index') }}" class="{{ $navClass(request()->routeIs('pharmacy.index') || request()->routeIs('pharmacy.show')) }}">
                                         <span>Pelayanan E-Resep</span>
+                                    </a>
+                                @endif
+                                @if(\Illuminate\Support\Facades\Route::has('pharmacy.stock'))
+                                    <a href="{{ route('pharmacy.stock') }}" class="{{ $navClass(request()->routeIs('pharmacy.stock')) }}">
+                                        <span>Monitoring Stok Obat</span>
                                     </a>
                                 @endif
                             </div>

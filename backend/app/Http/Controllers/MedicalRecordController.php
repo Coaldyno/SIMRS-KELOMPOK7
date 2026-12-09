@@ -39,7 +39,7 @@ class MedicalRecordController extends Controller
             ->where('status', '!=', 'batal')
             ->when($polyclinicId, fn ($q) => $q->where('polyclinic_id', $polyclinicId))
             ->when($status, fn ($q) => $q->where('status', $status))
-            ->orderByRaw("FIELD(status, 'diperiksa', 'menunggu', 'selesai')")
+            ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 WHEN 'selesai' THEN 3 ELSE 99 END")
             ->orderBy('polyclinic_id')
             ->orderBy('queue_number')
             ->get();
@@ -228,6 +228,13 @@ class MedicalRecordController extends Controller
                     'examined_at' => now(),
                 ]
             );
+
+            if ($isDiagnosticPending && $registration->status === 'menunggu') {
+                $registration->update([
+                    'status' => 'diperiksa',
+                    'called_at' => now(),
+                ]);
+            }
 
             if (! $isDiagnosticPending) {
                 $dateStr = $registration->registration_date->format('Y-m-d');

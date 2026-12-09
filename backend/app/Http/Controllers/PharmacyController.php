@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Billing;
 use App\Models\Medicine;
 use App\Models\Prescription;
+use App\Models\PrescriptionItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class PharmacyController extends Controller
             ])
             ->whereHas('registration', fn ($q) => $q->whereDate('registration_date', $date))
             ->when($status, fn ($q) => $q->where('status', $status))
-            ->orderByRaw("FIELD(status, 'menunggu', 'ditelaah', 'diserahkan')")
+            ->orderByRaw("CASE status WHEN 'menunggu' THEN 1 WHEN 'ditelaah' THEN 2 WHEN 'diserahkan' THEN 3 ELSE 99 END")
             ->orderBy('id')
             ->get();
 
@@ -36,9 +37,70 @@ class PharmacyController extends Controller
             'total' => $prescriptions->count(),
             'menunggu' => $prescriptions->whereIn('status', ['menunggu', 'ditelaah'])->count(),
             'diserahkan' => $prescriptions->where('status', 'diserahkan')->count(),
+            'low_stock' => Medicine::query()->where('is_active', true)->where('stock', '<=', 25)->count(),
         ];
 
         return view('pharmacy.index', compact('prescriptions', 'date', 'status', 'counts'));
+    }
+
+    public function stock(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('category', ''));
+        $stockFilter = $request->query('stock_filter', 'all');
+
+        $categories = Medicine::query()
+            ->select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        $medicines = Medicine::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('code', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->when($stockFilter === 'low', fn ($q) => $q->where('stock', '<=', 25))
+            ->when($stockFilter === 'safe', fn ($q) => $q->where('stock', '>', 25))
+            ->withSum([
+                'prescriptionItems as dispensed_qty' => fn ($q) => $q->whereHas(
+                    'prescription',
+                    fn ($p) => $p->where('status', 'diserahkan')
+                ),
+            ], 'quantity')
+            ->orderBy('stock')
+            ->orderBy('code')
+            ->get();
+
+        $recentDispensed = PrescriptionItem::query()
+            ->with(['medicine', 'prescription.registration.patient', 'prescription.pharmacist'])
+            ->whereHas('prescription', fn ($q) => $q->where('status', 'diserahkan'))
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+
+        $stockSummary = [
+            'total_items' => Medicine::query()->count(),
+            'active_items' => Medicine::query()->where('is_active', true)->count(),
+            'low_stock_items' => Medicine::query()->where('stock', '<=', 25)->count(),
+            'dispensed_today' => Prescription::query()
+                ->where('status', 'diserahkan')
+                ->whereDate('dispensed_at', now()->toDateString())
+                ->count(),
+        ];
+
+        return view('pharmacy.stock', compact(
+            'medicines',
+            'categories',
+            'recentDispensed',
+            'stockSummary',
+            'search',
+            'category',
+            'stockFilter'
+        ));
     }
 
     public function show(Prescription $prescription): View
@@ -123,5 +185,19 @@ class PharmacyController extends Controller
         ]);
 
         return view('pharmacy.label', compact('prescription'));
+    }
+
+    public function printReceipt(Prescription $prescription): View
+    {
+        $prescription->load([
+            'registration.patient',
+            'registration.polyclinic',
+            'registration.doctor',
+            'medicalRecord',
+            'items.medicine',
+            'pharmacist',
+        ]);
+
+        return view('pharmacy.receipt', compact('prescription'));
     }
 }

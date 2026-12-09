@@ -30,10 +30,18 @@ $options = [
 
 if (! $isLocal && str_contains($host, 'tidbcloud.com')) {
     $caPath = __DIR__.'/certs/cacert.pem';
-    if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
-        $options[Mysql::ATTR_SSL_CA] = $caPath;
-    } else {
-        $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+    if (! is_file($caPath)) {
+        @mkdir(dirname($caPath), 0755, true);
+        $escapedPath = escapeshellarg($caPath);
+        @exec("curl.exe -fsSL https://curl.se/ca/cacert.pem -o {$escapedPath} 2>nul");
+    }
+
+    if (is_file($caPath)) {
+        if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
+            $options[Mysql::ATTR_SSL_CA] = $caPath;
+        } else {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+        }
     }
 }
 

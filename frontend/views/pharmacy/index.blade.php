@@ -4,6 +4,12 @@
 @section('page_title', 'Pelayanan E-Resep Instalasi Farmasi')
 @section('page_subtitle', 'Daftar resep elektronik yang masuk dari poliklinik, telaah farmasetik, dan konfirmasi penyerahan obat')
 
+@section('header_actions')
+    <a href="{{ route('pharmacy.stock') }}" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+        Monitoring Stok Obat &rarr;
+    </a>
+@endsection
+
 @section('content')
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5">
         <div class="bg-white border border-slate-200/90 rounded-lg p-4">

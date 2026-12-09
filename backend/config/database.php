@@ -3,6 +3,31 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$resolveCloudSslCa = static function (): ?string {
+    $custom = env('MYSQL_ATTR_SSL_CA');
+    if (! empty($custom)) {
+        return $custom;
+    }
+
+    $needsSsl = filter_var(env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN)
+        || str_contains((string) env('DB_HOST', ''), 'tidbcloud.com');
+
+    if (! $needsSsl) {
+        return null;
+    }
+
+    $caPath = base_path('database/certs/cacert.pem');
+    if (! is_file($caPath)) {
+        @mkdir(dirname($caPath), 0755, true);
+        $cmd = PHP_OS_FAMILY === 'Windows'
+            ? 'curl.exe -fsSL https://curl.se/ca/cacert.pem -o '.escapeshellarg($caPath).' 2>nul'
+            : 'curl -fsSL https://curl.se/ca/cacert.pem -o '.escapeshellarg($caPath).' 2>/dev/null';
+        @exec($cmd);
+    }
+
+    return is_file($caPath) ? $caPath : null;
+};
+
 return [
 
     /*
@@ -60,11 +85,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
-                    (filter_var(env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN) || str_contains((string) env('DB_HOST', ''), 'tidbcloud.com'))
-                        ? base_path('database/certs/cacert.pem')
-                        : null
-                ),
+                Mysql::ATTR_SSL_CA => $resolveCloudSslCa(),
             ]) : [],
         ],
 
@@ -84,11 +105,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
-                    (filter_var(env('DB_SSL', false), FILTER_VALIDATE_BOOLEAN) || str_contains((string) env('DB_HOST', ''), 'tidbcloud.com'))
-                        ? base_path('database/certs/cacert.pem')
-                        : null
-                ),
+                Mysql::ATTR_SSL_CA => $resolveCloudSslCa(),
             ]) : [],
         ],
 

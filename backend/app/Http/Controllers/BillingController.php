@@ -22,7 +22,7 @@ class BillingController extends Controller
             ->with(['patient', 'polyclinic', 'doctor', 'medicalRecord', 'prescription.items', 'billing.cashier'])
             ->whereDate('registration_date', $date)
             ->where('status', '!=', 'batal')
-            ->orderByRaw("FIELD(status, 'selesai', 'diperiksa', 'menunggu')")
+            ->orderByRaw("CASE status WHEN 'selesai' THEN 1 WHEN 'diperiksa' THEN 2 WHEN 'menunggu' THEN 3 ELSE 99 END")
             ->orderByDesc('completed_at')
             ->orderBy('queue_number')
             ->get();
@@ -223,7 +223,8 @@ class BillingController extends Controller
 
         $registrations = Registration::query()
             ->with(['patient', 'polyclinic', 'doctor', 'medicalRecord', 'prescription.items', 'billing'])
-            ->whereBetween('registration_date', [$startDate, $endDate])
+            ->whereDate('registration_date', '>=', $startDate)
+            ->whereDate('registration_date', '<=', $endDate)
             ->where('status', '!=', 'batal')
             ->when($polyclinicId, fn ($q) => $q->where('polyclinic_id', $polyclinicId))
             ->when($paymentType, fn ($q) => $q->where('payment_type', $paymentType))
@@ -290,7 +291,8 @@ class BillingController extends Controller
 
         $registrations = Registration::query()
             ->with(['patient', 'polyclinic', 'doctor', 'medicalRecord', 'billing'])
-            ->whereBetween('registration_date', [$startDate, $endDate])
+            ->whereDate('registration_date', '>=', $startDate)
+            ->whereDate('registration_date', '<=', $endDate)
             ->where('status', '!=', 'batal')
             ->when($polyclinicId, fn ($q) => $q->where('polyclinic_id', $polyclinicId))
             ->when($paymentType, fn ($q) => $q->where('payment_type', $paymentType))

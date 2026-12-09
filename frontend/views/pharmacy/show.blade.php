@@ -6,10 +6,13 @@
 
 @section('header_actions')
     <div class="flex gap-2">
-        <a href="{{ route('pharmacy.label', $prescription) }}" target="_blank" class="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold">
+        <a href="{{ route('pharmacy.receipt', $prescription) }}" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+            Bukti Serah Obat
+        </a>
+        <a href="{{ route('pharmacy.label', $prescription) }}" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold">
             Cetak Etiket Obat
         </a>
-        <a href="{{ route('pharmacy.index') }}" class="px-3 py-1.5 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-medium">
+        <a href="{{ route('pharmacy.index') }}" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">
             &larr; Antrean E-Resep
         </a>
     </div>

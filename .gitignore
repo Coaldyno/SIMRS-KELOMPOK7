@@ -15,9 +15,15 @@ Thumbs.db
 /.vscode
 /.zed
 
-# Dependencies
+# Dependencies & auto-generated lock/certificate files
 node_modules/
 vendor/
+composer.lock
+package-lock.json
+backend/database/certs/cacert.pem
+backend/AGENTS.md
+backend/CLAUDE.md
+backend/boost.json
 
 # Backend runtime & storage keys
 backend/auth.json
@@ -27,3 +33,6 @@ backend/public/fonts-manifest.dev.json
 backend/storage/*.key
 backend/storage/pail
 backend/_ide_helper.php
+
+# Paket distribusi lokal untuk push masing-masing anggota
+/PAKET-PUSH-ANGGOTA/
